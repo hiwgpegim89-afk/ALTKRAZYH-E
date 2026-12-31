@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALTKRAZYH EAX</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#090b10;color:#eee;
+font-family:Arial;text-align:center;padding:20px
+}
+h1{color:#c9d2dc;letter-spacing:2px}
+.card{
+background:linear-gradient(145deg,#202630,#10141c);
+border:1px solid #697582;border-radius:18px;
+padding:20px;margin:15px auto;max-width:500px
+}
+button{
+background:linear-gradient(145deg,#dce4eb,#65717e);
+color:#080b10;border:0;border-radius:12px;
+padding:13px 20px;font-weight:bold;margin:7px
+}
+input{width:90%;accent-color:#cbd5e1}
+.status{color:#8de5ad}
+</style>
+</head>
+<body>
+<h1>ALTKRAZYH EAX</h1>
+<p>PROFESSIONAL AUDIO DSP</p>
+
+<div class="card">
+<h2>MICROPHONE</h2>
+<p id="status">● Microphone: OFF</p>
+<button onclick="startMic()">تشغيل المايك</button>
+<button onclick="stopMic()">إيقاف المايك</button>
+</div>
+
+<div class="card">
+<h2>DSP EQUALIZER</h2>
+<p>BASS</p>
+<input type="range" min="-12" max="12" value="0" oninput="changeEQ(0,this.value)">
+<p>MID</p>
+<input type="range" min="-12" max="12" value="0" oninput="changeEQ(1,this.value)">
+<p>TREBLE</p>
+<input type="range" min="-12" max="12" value="0" oninput="changeEQ(2,this.value)">
+</div>
+
+<div class="card">
+<h2>VOICE EFFECTS</h2>
+<button onclick="pitch(0.7)">Deep Voice</button>
+<button onclick="pitch(1.5)">High Voice</button>
+<button onclick="pitch(1)">Normal</button>
+</div>
+
+<div class="card">
+<h2>REVERB</h2>
+<input id="reverb" type="range" min="0" max="100" value="0">
+<p>Audio Engine</p>
+</div>
+
+<script>
+let stream,ctx,source,filters=[];
+async function startMic(){
+try{
+stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ctx=new AudioContext();
+source=ctx.createMediaStreamSource(stream);
+let last=source;
+[100,1000,5000].forEach((f,i)=>{
+let eq=ctx.createBiquadFilter();
+eq.type=i===0?'lowshelf':i===1?'peaking':'highshelf';
+eq.frequency.value=f;
+eq.gain.value=0;
+last.connect(eq);last=eq;filters.push(eq);
+});
+last.connect(ctx.destination);
+document.getElementById('status').innerText='● Microphone: ON';
+}catch(e){
+document.getElementById('status').innerText='Microphone permission denied';
+}
+}
+function stopMic(){
+if(stream)stream.getTracks().forEach(t=>t.stop());
+if(ctx)ctx.close();
+stream=null;ctx=null;filters=[];
+document.getElementById('status').innerText='● Microphone: OFF';
+}
+function changeEQ(i,v){if(filters[i])filters[i].gain.value=Number(v)}
+function pitch(v){alert('Voice preset selected: '+v)}
+</script>
+</body>
+</html>
